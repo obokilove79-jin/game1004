@@ -169,6 +169,33 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .card.hintflash{animation:hf .4s steps(2) infinite;outline:4px solid var(--red)}
 .node .rsm{position:absolute;right:-8px;top:-10px;background:var(--mint);border:3px solid var(--ink);border-radius:8px;font-size:12px;padding:0 5px;z-index:3;white-space:nowrap}
 @media(max-width:560px){.node .nl{font-size:9px}.kidpick{grid-template-columns:repeat(2,1fr)}}
+.vsl{font-size:clamp(17px,2.8vw,22px);margin:14px 0 6px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg .pbtn.sel{background:var(--yellow);transform:translateY(-2px)}
+.vskids{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.vskids .kidcard b{display:block;font-size:clamp(14px,2.4vw,19px);font-weight:400}
+.vskids .kidcard img{width:56px;height:56px;image-rendering:pixelated}
+.vsnote{margin:14px 0;font-size:15px;line-height:1.5;opacity:.85;text-align:center}
+.vshud{display:none;align-items:center;justify-content:center;gap:10px;margin:2px 0 6px;flex-wrap:wrap}
+.vs .vshud{display:flex}
+.vp{display:flex;align-items:center;gap:8px;background:#fff;border:4px solid var(--ink);border-radius:10px;padding:4px 12px;box-shadow:0 4px 0 var(--ink);opacity:.7}
+.vp.now{background:var(--yellow);opacity:1;transform:translateY(-3px);box-shadow:0 7px 0 var(--ink)}
+.vp img{width:40px;height:40px;image-rendering:pixelated}
+.vp b{display:block;font-weight:400;font-size:17px;line-height:1.1}.vp span{font-size:20px}
+.vsx{font-size:26px}
+.vs #bRestart,.vs #bHint,.vs #bBack{display:none!important}
+.vsround{font-size:18px;opacity:.75}
+.vsres2{display:flex;align-items:stretch;justify-content:center;gap:10px;margin:8px 0}
+.vsres{position:relative;flex:1;max-width:210px;background:#fff;border:4px solid var(--ink);border-radius:10px;padding:10px 6px;font-size:16px;line-height:1.5}
+.vsres.win{background:var(--yellow);transform:translateY(-4px);box-shadow:0 7px 0 var(--ink)}
+.vsres img{width:60px;height:60px;image-rendering:pixelated}.vsres b{display:block;font-weight:400;font-size:19px}
+.vsres .pts{font-size:26px;color:var(--red)}.vsres .crown{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:28px}
+.vstot{font-size:20px;margin:6px 0 10px}
+@media(max-width:560px){.vskids{grid-template-columns:repeat(2,1fr)}.vsres{font-size:14px}}
+.vp small{display:block;font-size:13px;opacity:.85;line-height:1.1}
+.ovcode{font-size:64px;letter-spacing:10px;background:#fff;border:4px dashed var(--brown);border-radius:12px;margin:8px 0;padding:4px 0}
+.ovinput{width:80%;font-family:inherit;font-size:48px;text-align:center;letter-spacing:10px;border:4px solid var(--ink);border-radius:10px;padding:6px;background:#fff8e6;color:var(--ink);user-select:text;-webkit-user-select:text}
+.ovcount{font-size:110px;line-height:1.1;color:var(--red);text-shadow:4px 4px 0 var(--ink);animation:pop .3s steps(3)}
 </style>
 </head>
 <body>
@@ -186,7 +213,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div class="kidpick" id="kidPick"></div>
     <div id="resumeBox" class="center" style="margin-bottom:12px"></div>
     <div class="center" style="margin-bottom:12px;font-size:20px">난이도 <button class="pbtn sm white modebtn" data-m="normal">🌱 보통</button> <button class="pbtn sm white modebtn" data-m="hard">🔥 도전</button></div>
-    <div class="center"><button class="pbtn pink" id="bStart" style="font-size:26px;padding:10px 40px">▶ 모험 시작!</button> <button class="pbtn white" id="bHelpT">❓ 게임 방법</button> <button class="pbtn white" id="bTest">🔔 소리 테스트</button></div>
+    <div class="center"><button class="pbtn pink" id="bStart" style="font-size:26px;padding:10px 40px">▶ 모험 시작!</button> <button class="pbtn sky" id="bVs" style="font-size:22px">⚔ 1대1 대결</button> <button class="pbtn white" id="bHelpT">❓ 게임 방법</button> <button class="pbtn white" id="bTest">🔔 소리 테스트</button></div>
     <div class="center" style="margin-top:12px;font-size:14px;opacity:.75">🔊 효과음 · 🎵 배경음악은 오른쪽 위 버튼으로 켜고 끌 수 있어요.<br>소리가 안 나면 기기 음량과 무음 모드를 확인한 뒤 “🔔 소리 테스트”를 눌러 보세요!</div>
   </div>
 </section>
@@ -201,11 +228,18 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <div class="center note">🔒 앞 단계를 클리어하면 다음 집의 자물쇠가 열려요! 통통 튀는 집을 눌러 보세요.</div>
   <div class="tools">
     <button class="pbtn sm pink" id="bMode"></button>
+    <button class="pbtn sm sky" id="bVs2">⚔ 1대1 대결</button>
     <button class="pbtn sm sky" id="bHelp">❓ 게임 방법</button>
     <button class="pbtn sm white" id="bTitle">🏠 친구·이름 바꾸기</button>
     <button class="pbtn sm white" id="bUnlock">🔓 전체 열기(선생님용)</button>
     <button class="pbtn sm white" id="bReset">♻ 처음부터 다시 하기</button>
   </div>
+</section>
+
+<!-- 대결 설정 -->
+<section class="screen" id="sVs">
+  <div class="playbar"><button class="pbtn sm white" id="vsBack">🏠 처음으로</button><div class="ptitle">⚔ 1대1 대결 모드</div></div>
+  <div class="panel" id="vsSetup" style="margin-top:12px"></div>
 </section>
 
 <!-- 플레이 -->
@@ -217,6 +251,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <div class="ptitle" id="pTitle"></div>
   </div>
   <div class="dots" id="dots"></div>
+  <div class="vshud" id="vsHud"></div>
   <div class="coach"><img id="coachImg" class="pix"><div class="bubble" id="bubble"></div></div>
   <div class="panel qbox" id="qbox">
     <h2 class="qtitle" id="qTitle"></h2>
@@ -398,7 +433,9 @@ const MAZES=[
  {rows:['S.....#','.###.*.','...#.#.','.#.*.#.','*#.###.','...#..H'],slack:3},
  {rows:['S.####','#..###','##..##','###..#','####.H'],slack:1},
  {rows:['S......','######.','.....*.','.######','......H'],slack:2},
- {rows:['S......H','##.#.#.#','##*#*#*#'],slack:2}
+ {rows:['S......H','##.#.#.#','##*#*#*#'],slack:2},
+ {rows:['S.....H','#######'],slack:0},
+ {rows:['S....','####.','H....'],slack:0}
 ];
 const STAGES=[
  {name:'젤리지붕집',house:0,skill:'패턴 찾기',diff:1,desc:'반복되는 규칙을 찾아 빈칸을 채워요.',pos:[22,22],
@@ -412,26 +449,27 @@ const STAGES=[
   hard:[{type:'condition',op:'or',kinds:5,cells:12},{type:'condition',op:'notor',kinds:5,cells:16},{type:'condition',op:'notor3',kinds:6,cells:16},{type:'condition',op:'or',kinds:6,cells:16,where:'top2'},{type:'condition',op:'notor',kinds:6,cells:16,where:'right2'},{type:'condition',op:'notor3',kinds:7,cells:20,where:'bottom2'}]},
  {name:'고깔요새',house:5,skill:'코딩 길찾기',diff:4,desc:'명령 블록(그리고 반복 블록!)으로 친구를 집까지 보내요.',pos:[56,80],
   rounds:[{type:'maze',idx:0},{type:'maze',idx:1},{type:'maze',idx:2},{type:'maze',idx:3},{type:'maze',idx:4}],
-  hard:[{type:'maze',idx:1,limit:7,loops:true},{type:'maze',idx:6,limit:6,loops:true},{type:'maze',idx:7,limit:14,loops:true},{type:'maze',idx:8,limit:10,loops:true},{type:'maze',idx:4,limit:18,loops:true},{type:'maze',idx:5,limit:18,loops:true}]},
+  hard:[{type:'maze',idx:9,limit:3,loops:true},{type:'maze',idx:10,limit:8,loops:true},{type:'maze',idx:6,limit:6,loops:true},{type:'maze',idx:8,limit:10,loops:true},{type:'maze',idx:7,limit:14,loops:true},{type:'maze',idx:5,limit:18,loops:true}]},
  {name:'막대과자별장',house:6,skill:'저울 수수께끼',diff:5,desc:'과자의 무게를 추리해서 알아내요.',pos:[83,72],
   rounds:[{type:'balance',t:'T1'},{type:'balance',t:'T2'},{type:'balance',t:'T2'},{type:'balance',t:'T3'},{type:'balance',t:'T4'}],
-  hard:[{type:'balance',t:'T2',hi:6},{type:'balance',t:'T3',hi:6},{type:'balance',t:'T7',hi:6},{type:'balance',t:'T4',hi:6},{type:'balance',t:'T5',hi:6},{type:'balance',t:'T6',hi:6}]},
+  hard:[{type:'balance',t:'T1'},{type:'balance',t:'T2',hi:5},{type:'balance',t:'T2',hi:6},{type:'balance',t:'T3',hi:5},{type:'balance',t:'T7',hi:5},{type:'balance',t:'T4',hi:5}]},
  {name:'초코탱크집',house:3,skill:'논리 추리',diff:6,desc:'단서를 읽고 친구들이 사는 집을 알아맞혀요.',pos:[60,48],
-  rounds:[{type:'logic',n:3},{type:'logic',n:3,noPos:true},{type:'logic',n:4},{type:'logic',n:4,noPos:true},{type:'logic',n:4,noPos:true,hard:true}],
-  hard:[{type:'logic',n:4,noPos:true},{type:'logic',n:5},{type:'logic',n:5,noPos:true},{type:'logic',n:5,noPos:true,hard:true},{type:'logic',n:5,noPos:true,hard:true},{type:'logic',n:5,noPos:true,hard:true}]},
+  rounds:[{type:'logic',n:3},{type:'logic',n:3,noPos:true},{type:'logic',n:4},{type:'logic',n:4,noPos:true},{type:'logic',n:4,noPos:true}],
+  hard:[{type:'logic',n:3},{type:'logic',n:3,noPos:true},{type:'logic',n:4},{type:'logic',n:4,noPos:true},{type:'logic',n:4,noPos:true},{type:'logic',n:5}]},
  {name:'쌍둥이 크래커집',house:2,skill:'최종 보스',diff:7,desc:'지금까지 배운 모든 실력을 모아서 도전!',pos:[82,24],
   rounds:[{type:'pattern',unit:'AABC',len:10,hole:'mid'},{type:'memory',n:5,len:7},{type:'condition',op:'notor3',kinds:6,cells:12},{type:'balance',t:'T3'},{type:'maze',idx:5},{type:'logic',n:4,noPos:true,hard:true}],
-  hard:[{type:'pattern',unit:'ABCBA',len:14,holes:3},{type:'memory',n:6,len:7,speed:300},{type:'condition',op:'notor3',kinds:7,cells:20,where:'bottom2'},{type:'balance',t:'T7'},{type:'maze',idx:5,limit:18,loops:true},{type:'balance',t:'T8'},{type:'logic',n:5,noPos:true,hard:true}]}
+  hard:[{type:'pattern',unit:'AABC',len:12,holes:2},{type:'memory',n:5,len:6,speed:340},{type:'condition',op:'notor',kinds:6,cells:16,where:'right2'},{type:'balance',t:'T3',hi:5},{type:'maze',idx:8,limit:10,loops:true},{type:'balance',t:'T7',hi:5},{type:'logic',n:4,noPos:true}]}
 ];
 const RR=i=>(S.mode==='hard'&&STAGES[i].hard)?STAGES[i].hard:STAGES[i].rounds;
 
 /* ================= 저장 ================= */
 const SAVE_KEY='gwajaVillage_v1';
+const VS={on:false,realKid:null,api:null,g:null};
 let S={resumeBy:{},last:null,mode:'hard',names:{},seenHelp:false,kid:'minjun',stars:Array(STAGES.length).fill(0),unlockAll:false};
 try{const d=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(d&&d.stars)S={...S,...d}}catch(e){}
 KIDS.forEach(k=>{if(S.names&&S.names[k.id])k.name=S.names[k.id]});
 sfxOn=S.sfx!==false;bgmOn=S.bgm!==false;
-const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(S))}catch(e){}};
+const save=()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify(VS.on&&VS.realKid?{...S,kid:VS.realKid}:S))}catch(e){}};
 const me=()=>kidById(S.kid)||KIDS[0];
 const unlocked=i=>S.unlockAll||i===0||S.stars[i-1]>0;
 
@@ -457,9 +495,9 @@ function refreshResume(){const i=S.last,rs=i!=null&&S.resumeBy[i];
   const b=$('#bResume');if(b)b.onclick=()=>resumeStage(i)}
 function buildKidPick(){
   $('#kidPick').innerHTML=KIDS.filter(k=>!k.npc).map(k=>`<div class="kidcard ${k.id===S.kid?'sel':''}" data-id="${k.id}"><img class="pix" src="${KIDIMG[k.id].happy}"><input class="nm" maxlength="5" aria-label="이름"><small>${k.adj} 친구 ✏ 이름 바꾸기</small></div>`).join('');
-  $$('.kidcard').forEach(c=>{
+  $$('#kidPick .kidcard').forEach(c=>{
     const k=kidById(c.dataset.id),inp=$('.nm',c);inp.value=k.name;
-    c.onclick=()=>{if(S.kid===k.id)return;S.kid=k.id;save();SFX.pick();$$('.kidcard').forEach(x=>x.classList.toggle('sel',x===c))};
+    c.onclick=()=>{if(S.kid===k.id)return;S.kid=k.id;save();SFX.pick();$$('#kidPick .kidcard').forEach(x=>x.classList.toggle('sel',x===c))};
     inp.oninput=()=>{const v=inp.value.trim();if(v){k.name=v;S.names[k.id]=v;save()}};
     inp.onblur=()=>{if(!inp.value.trim()){k.name=DEFAULT_NAMES[k.id];inp.value=k.name;delete S.names[k.id];save()}};
   });
@@ -581,6 +619,7 @@ function finish(){
   $('#rAgain').onclick=()=>{un();startStage(i)};
 }
 $('#bPass').onclick=()=>{
+  if(VS.on){vsGiveUp();return}
   if(!run||!run.api||run.api.done)return;SFX.click();
   const last=run.qi>=run.rounds.length-1;
   openModal(`<div style="font-size:46px">⏭</div><h2>이 문제를 패스할까요?</h2><p style="font-size:18px;line-height:1.5">${last?'마지막 문제라서 바로 단계가 끝나요.':'다음 문제로 넘어가요.'}<br><b>실수 2번</b>으로 계산돼요.<br><span style="font-size:14px;opacity:.7">(별 개수가 줄어들 수 있어요)</span></p><div class="row"><button class="pbtn pink" id="psYes">⏭ 패스할래요</button><button class="pbtn white" id="psNo">계속 풀래요</button></div>`);
@@ -590,7 +629,7 @@ $('#bPass').onclick=()=>{
     coach('happy','괜찮아요! 다음 문제는 더 잘할 수 있어요 💪',true);
     run.qi++;setTimeout(()=>{if(run.api===api)nextQ()},500)};
 };
-$('#bHome').onclick=()=>{SFX.click();if(run&&run.api)run.api.dead=true;closeModal();buildKidPick();refreshResume();show('sTitle')};
+$('#bHome').onclick=()=>{if(VS.on){vsQuit();return}SFX.click();if(run&&run.api)run.api.dead=true;closeModal();buildKidPick();refreshResume();show('sTitle')};
 $('#bRestart').onclick=()=>{SFX.click();
   openModal(`<h2>어떻게 다시 할까요?</h2><div class="row" style="flex-direction:column;align-items:stretch"><button class="pbtn mint" id="rsStage">🔁 이 단계만 다시 하기</button><button class="pbtn pink" id="rsAll">🔄 게임 전체 처음부터 (1단계부터)</button><button class="pbtn white" id="rsNo">취소</button></div><p style="font-size:14px;opacity:.75">'전체 처음부터'를 누르면 별 기록이 모두 지워져요.</p>`);
   $('#rsStage').onclick=()=>{SFX.ok();startStage(run.si)};
@@ -654,11 +693,11 @@ function gMissing(el,r,api){
   el.innerHTML=`<div class="status" id="mm">준비되면 ▶ 시작을 눌러요!</div><div class="seq" id="mShow"></div><div class="tbar"><i id="tb"></i></div><div class="opts" id="mOpts"></div><div class="row"><button class="pbtn mint" id="mgS">▶ 시작</button><button class="pbtn white" id="mgR" style="display:none">👀 한 번 더 보기</button></div>`;
   const grid=hide=>{$('#mShow',el).innerHTML=order.map(k=>hide&&gone.includes(k)?'<div class="cell q">?</div>':`<div class="cell"><img src="${SNIMG[k]}"></div>`).join('')};
   const st=t=>{$('#mm',el).textContent=t};grid(false);$('#mShow',el).style.visibility='hidden';
-  let phase='idle',peeked=false;const chosen=new Set();
+  let phase='idle',peeked=false;const chosen=new Set();const optOrder=shuffle(SN_KEYS);
   const bar=ms=>{const b=$('#tb',el);b.style.transition='none';b.style.width='100%';void b.offsetWidth;b.style.transition=`width ${ms}ms linear`;b.style.width='0%'};
   async function ask(){
     phase='ask';grid(true);$('#mgR',el).style.display=peeked?'none':'';st(r.miss===1?'어떤 과자가 사라졌을까요? 👆':`사라진 과자 ${r.miss}개를 모두 골라요! 👆`);
-    $('#mOpts',el).innerHTML=shuffle(SN_KEYS).map(k=>`<button class="opt" data-k="${k}"><img src="${SNIMG[k]}"></button>`).join('');
+    $('#mOpts',el).innerHTML=optOrder.map(k=>`<button class="opt${chosen.has(k)?' picked':''}" data-k="${k}"><img src="${SNIMG[k]}"></button>`).join('');
     $$('.opt',el).forEach(b=>b.onclick=()=>{if(api.done||phase!=='ask')return;const k=b.dataset.k;
       if(r.miss===1){if(gone[0]===k){grid(false);api.ok()}else{b.classList.add('wrong');api.bad()}}
       else{SFX.click();chosen.has(k)?chosen.delete(k):chosen.add(k);b.classList.toggle('picked',chosen.has(k))}});
@@ -747,7 +786,7 @@ function gMaze(el,r,api){
   api.title(hasC?'🧭 모든 사탕을 모으고 집까지 가는 명령을 만들어요!':'🧭 명령 블록으로 길을 만들어 집까지 보내요!');
   const _path=mazePath(rows),_seg=rle(_path),_dir={U:'위',D:'아래',L:'왼쪽',R:'오른쪽'},_sym=k=>DIRS[k][2];
   const _dx=G[0]-S0[0],_dy=G[1]-S0[1];
-  api.setHint([`🏠는 출발점에서 ${_dx>0?'오른쪽으로 '+_dx+'칸':_dx<0?'왼쪽으로 '+(-_dx)+'칸':''} ${_dy>0?'아래로 '+_dy+'칸':_dy<0?'위로 '+(-_dy)+'칸':''} 떨어져 있어요.${hasC?' 🍬 사탕을 모두 지나간 뒤에 집에 도착해야 해요.':''} 초코바 벽은 돌아가야 해요!`,
+  api.setHint([`🏠는 출발점에서 ${_dx>0?'오른쪽으로 '+_dx+'칸':_dx<0?'왼쪽으로 '+(-_dx)+'칸':''} ${_dy>0?'아래로 '+_dy+'칸':_dy<0?'위로 '+(-_dy)+'칸':''} 떨어져 있어요.${hasC?' 🍬 사탕을 모두 지나간 뒤에 집에 도착해야 해요.':''} 초코바 벽은 돌아가야 해요!${loops?' 같은 명령이 계속 이어지면 🔁 반복 블록을 써 봐요.':''}`,
     `처음 길은 ${_seg.slice(0,2).map(([k,n])=>`${_sym(k)} ${n}칸`).join(' → ')} 이에요.`,
     ()=>{const cp=compressPath(_path);return `길 전체: ${_seg.map(([k,n])=>_sym(k)+(n>1?'×'+n:'')).join(' ')}${loops&&cp.cost<_path.length?` — 반복 블록으로 줄이면: ${cp.text} (블록 ${cp.cost}개)`:''}`}]);
   let tiles='';for(let y=0;y<H;y++)for(let x=0;x<W;x++){const c=rows[y][x];let inner='';
@@ -780,7 +819,7 @@ function gMaze(el,r,api){
     else if(t.t==='rep'){let j=i+1;const body=[];while(j<prog.length&&prog[j].t!=='end'){if(prog[j].t==='m')body.push({d:prog[j].d,i:j});j++}for(let k=0;k<t.n;k++)body.forEach(b=>out.push(b));i=j+1}
     else i++}return out.slice(0,300)};
   $('#mRun',el).onclick=async()=>{
-    if(running||api.done)return;const steps=expand();if(!steps.length){api.say('먼저 명령 블록을 쌓아 보세요!','sad');return}
+    if(running||api.done)return;if(isOpen()){SFX.bad();api.say('🔁 반복을 ] 로 닫아 주세요! 반복할 명령이 어디까지인지 알려줘야 해요.','sad');return}const steps=expand();if(!steps.length){api.say('먼저 명령 블록을 쌓아 보세요!','sad');return}
     running=true;resetBoard();await sleep(350);let [x,y]=S0;const got=new Set();
     for(const s of steps){
       if(api.dead)return;drawProg(s.i);const d=DIRS[s.d],nx=x+d[0],ny=y+d[1];
@@ -872,6 +911,331 @@ function gLogic(el,r,api){
 }
 
 const GAMES={missing:gMissing,pairs:gPairs,pattern:gPattern,memory:gMemory,condition:gCondition,maze:gMaze,balance:gBalance,logic:gLogic};
+
+/* ================= 대결 모드 (1인 vs 컴퓨터 / 2인 한 기기 / 🌐 온라인 각자 기기) ================= */
+const VT={pattern:['🧩','패턴 찾기',25],memory:['🔔','기억력',30],missing:['🔍','사라진 과자',25],pairs:['🃏','카드 짝 맞추기',50],condition:['🛒','조건 고르기',35],maze:['🧭','코딩 길찾기',45],balance:['⚖','저울 수수께끼',45],logic:['🏘','논리 추리',70]};
+const VR={
+ pattern:[{type:'pattern',unit:'ABC',len:8,hole:'mid'},{type:'pattern',unit:'AABC',len:12,holes:2}],
+ memory:[{type:'memory',n:4,len:4},{type:'memory',n:5,len:5,speed:340}],
+ missing:[{type:'missing',n:6,miss:1,time:5000},{type:'missing',n:8,miss:2,time:5500}],
+ pairs:[{type:'pairs',pairs:4,cols:4},{type:'pairs',pairs:6,cols:4}],
+ condition:[{type:'condition',op:'or',kinds:4,cells:9},{type:'condition',op:'notor',kinds:5,cells:16}],
+ maze:[{type:'maze',idx:2},{type:'maze',idx:3}],
+ balance:[{type:'balance',t:'T2'},{type:'balance',t:'T3',hi:5}],
+ logic:[{type:'logic',n:3},{type:'logic',n:4,noPos:true}]};
+const VCPU={slow:{f:1.1,m:1,fail:.08,label:'🐢 느긋이'},mid:{f:.8,m:.5,fail:.04,label:'🐰 보통'},fast:{f:.55,m:.2,fail:.02,label:'🐆 빠름'}};
+const VKIDS=()=>KIDS.filter(k=>!k.npc);
+S.vs=Object.assign({n:1,p1:null,p2:null,level:'mid',diff:'normal',rounds:5},S.vs||{});
+VS.shim={si:0,qi:0,rounds:[],api:null,mistakes:0,wrong:0};
+VS.fix=()=>{const ids=VKIDS().map(k=>k.id),c=S.vs;if(!ids.includes(c.p1))c.p1=ids.includes(S.kid)?S.kid:ids[0];if(!ids.includes(c.p2)||c.p2===c.p1)c.p2=ids.find(i=>i!==c.p1)};
+const vsDiff=()=>VS.g&&VS.g.online?VS.g.diff:S.vs.diff;
+function vsModal(html){$('#modalBox').dataset.lock='1';openModal(html)}
+function vsUnlock(){delete $('#modalBox').dataset.lock;closeModal()}
+const vsPlayers=()=>{const c=S.vs;return[{id:c.p1,name:kidById(c.p1).name,cpu:false},{id:c.p2,name:kidById(c.p2).name,cpu:c.n===1}]};
+
+function vsSetup(){
+  VS.fix();const c=S.vs,on=c.n===3;
+  const pick=(key,label)=>`<div class="vsl">${label}</div><div class="vskids">${VKIDS().map(k=>`<div class="kidcard ${c[key]===k.id?'sel':''}" data-key="${key}" data-id="${k.id}"><img class="pix" src="${KIDIMG[k.id].happy}"><b>${k.name}</b></div>`).join('')}</div>`;
+  const seg=(key,items)=>`<div class="seg">${items.map(([v,t])=>`<button class="pbtn sm white ${c[key]===v?'sel':''}" data-key="${key}" data-v="${v}">${t}</button>`).join('')}</div>`;
+  $('#vsSetup').innerHTML=`<div class="vsl">👥 어떻게 대결해요?</div>${seg('n',[[1,'1인 · 컴퓨터와'],[2,'2인 · 한 기기에서 번갈아'],[3,'🌐 온라인 · 각자 기기에서 동시에']])}
+   ${pick('p1',c.n===1?'🙋 나는 누구?':on?'🙋 나는 누구? (내 기기)':'🙋 1번 친구')}${on?'':pick('p2',c.n===1?'🤖 상대 컴퓨터 친구':'🙋 2번 친구')}
+   ${c.n===1?`<div class="vsl">🤖 컴퓨터 실력</div>${seg('level',Object.entries(VCPU).map(([k,v])=>[k,v.label]))}`:''}
+   <div class="vsl">🎯 문제 난이도</div>${seg('diff',[['normal','🌱 보통'],['hard','🔥 도전']])}
+   <div class="vsl">🏁 몇 라운드?</div>${seg('rounds',[[3,'3라운드'],[5,'5라운드'],[7,'7라운드']])}
+   <div class="vsnote">${on?'🌐 인터넷이 연결된 두 기기(컴퓨터·태블릿·휴대폰)에서 <b>같은 문제를 동시에</b> 풀어요!<br>한 명이 <b>방 만들기</b>를 누르고, 다른 친구가 <b>방 코드</b>를 입력해요. 난이도·라운드는 방을 만든 사람의 설정이 적용돼요.':c.n===1?'내가 먼저 풀고, 컴퓨터가 이어서 풀어요.':'1번 친구가 풀고 기기를 넘겨 2번 친구가 풀어요. 점수는 둘 다 끝나야 공개!'}<br>⭐ 점수 = 정답 100점 − 실수마다 15점 + <b>빨리 풀수록 보너스(최대 50점)</b></div>
+   ${on?'<div class="center"><button class="pbtn pink" id="ovHost" style="font-size:22px">🏠 방 만들기</button> <button class="pbtn sky" id="ovJoin" style="font-size:22px">🔑 방 들어가기</button></div>':'<div class="center"><button class="pbtn pink" id="vsGo" style="font-size:26px;padding:10px 40px">⚔ 대결 시작!</button></div>'}`;
+  $$('#vsSetup .kidcard').forEach(e=>e.onclick=()=>{SFX.pick();const k=e.dataset.key,o=k==='p1'?'p2':'p1';c[k]=e.dataset.id;if(c[o]===c[k])c[o]=VKIDS().map(x=>x.id).find(i=>i!==c[k]);save();vsSetup()});
+  $$('#vsSetup .seg button').forEach(b=>b.onclick=()=>{SFX.pick();const v=b.dataset.v;c[b.dataset.key]=/^\d+$/.test(v)?+v:v;save();vsSetup()});
+  if(on){$('#ovHost').onclick=()=>{SFX.ok();ovHost()};$('#ovJoin').onclick=()=>{SFX.pick();ovJoinAsk()}}
+  else $('#vsGo').onclick=()=>{SFX.ok();vsStart()};
+}
+function vsOpen(){if(document.activeElement)document.activeElement.blur();SFX.pick();VS.on=false;vsSetup();show('sVs')}
+
+function vsStart(){
+  const c=S.vs;if(!VS.realKid)VS.realKid=S.kid;VS.on=true;document.body.classList.add('vs');
+  VS.g={types:shuffle(Object.keys(VR)).slice(0,c.rounds),r:0,turn:0,tot:[0,0],wins:[0,0],cur:[null,null],P:vsPlayers()};
+  $('#bPass').textContent='🏳 포기(0점)';
+  vsTurnIntro();
+}
+function vsTurnIntro(){
+  const g=VS.g,p=g.P[g.turn],ty=VT[g.types[g.r]];
+  if(p.cpu){vsCpu();return}
+  vsModal(`<img class="pix" src="${KIDIMG[p.id].cheer}" style="width:96px"><h2>${p.name} 차례!</h2><div class="vsround">라운드 ${g.r+1} / ${g.types.length}</div><div style="font-size:40px;margin:6px 0">${ty[0]}</div><h2 style="margin:0 0 6px">${ty[1]}</h2><p style="font-size:17px;opacity:.8">${g.P.some(x=>x.cpu)?'준비되면 시작을 눌러요!':'다른 친구는 화면을 보지 말아요! 👀🙈'}</p><div class="row"><button class="pbtn pink" id="vsReady" style="font-size:24px">▶ 시작!</button></div>`);
+  $('#vsReady').onclick=()=>{SFX.ok();vsUnlock();vsPlay()};
+}
+function vsHud(){
+  const g=VS.g;
+  $('#vsHud').innerHTML=g.P.map((p,i)=>`<div class="vp ${g.online||g.turn===i?'now':''}"><img class="pix" src="${KIDIMG[p.id].happy}"><div><b>${g.online?(i===0?'나 · ':'상대 · '):(p.cpu?'🤖 ':'')}${p.name}</b><span>${g.tot[i]}점</span>${g.online&&i===1&&g.oppStat?`<small>${g.oppStat}</small>`:''}</div></div>`).join('<div class="vsx">⚔</div>');
+  $('#dots').innerHTML=g.types.map((_,i)=>`<i class="${i<g.r?'done':i===g.r?'now':''}"></i>`).join('');
+}
+const vsSeeded=seed=>{const o=Math.random;let a=seed>>>0;Math.random=()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};return()=>{Math.random=o}};
+function vsPlay(){
+  const g=VS.g,p=g.P[g.online?0:g.turn],type=g.types[g.r],ty=VT[type];
+  if(VS.api)VS.api.dead=true;
+  S.kid=p.id;
+  const api={dead:false,done:false,house:rnd(7),m:0,t0:0,
+    title(t){$('#qTitle').textContent=t},setHint(){},
+    setCheck(fn){const b=$('#bCheck');b.style.display=fn?'':'none';b.onclick=fn?()=>{SFX.click();fn()}:null},
+    say(t,m='happy'){coach(m,t)},
+    ok(){if(api.done||api.dead)return;api.done=true;api.t=(Date.now()-api.t0)/1000;SFX.ok();const r=$('#qbox').getBoundingClientRect();burst(r.left+r.width/2,r.top+r.height/2);
+      coach('cheer',pick(['정답! 🎉','빠르다 빨라!','좋았어요! ✨']));api.setCheck(null);setTimeout(()=>{if(!api.dead)vsEnd(true)},1300)},
+    bad(msg){if(api.done||api.dead)return;api.m++;if(g.online)ovSend({k:'prog',r:g.r,m:api.m});SFX.bad();coach('sad',msg||pick(['아깝다! 다시!','침착하게 다시 한 번!']));const q=$('#qbox');q.classList.remove('shake');void q.offsetWidth;q.classList.add('shake')}};
+  VS.api=api;VS.shim.api=api;run=VS.shim;
+  show('sPlay');$('#pTitle').textContent=`⚔ ${g.r+1}/${g.types.length}라운드 · ${ty[1]}`;
+  $('#qBody').innerHTML='';$('#qTitle').textContent='';api.setCheck(null);vsHud();
+  coach('happy',g.online?`${p.name}, 상대와 동시에 시작! 빠르고 정확하게! ⏱`:`${p.name} 차례! 빠르고 정확하게! ⏱`,true);
+  const cfg=VR[type][vsDiff()==='hard'?1:0],rs=g.online?vsSeeded(g.seeds[g.r]):null;
+  api.t0=Date.now();
+  try{GAMES[cfg.type]($('#qBody'),cfg,api)}finally{if(rs)rs()}
+}
+function vsScore(type,t,m,ok){if(!ok)return{pts:0,bonus:0};const par=VT[type][2]*(vsDiff()==='hard'?1.4:1),bonus=Math.round(50*Math.max(0,1-t/par));return{pts:Math.max(20,100-15*m)+bonus,bonus}}
+function vsEnd(ok){
+  const g=VS.g,api=VS.api,type=g.types[g.r];api.dead=true;
+  const t=ok?api.t:(Date.now()-api.t0)/1000,sc=vsScore(type,t,api.m,ok);
+  if(g.online){g.cur[0]={ok,t,m:api.m,...sc};ovSend({k:'done',r:g.r,ok,t,m:api.m});
+    if(g.cur[1])ovBoth();else ovWaitOpp();return}
+  g.cur[g.turn]={ok,t,m:api.m,...sc};
+  if(g.turn===0){g.turn=1;vsTurnIntro()}else vsResult();
+}
+function vsCpu(){
+  const g=VS.g,type=g.types[g.r],L=VCPU[S.vs.level],par=VT[type][2]*(vsDiff()==='hard'?1.4:1);
+  const ok=Math.random()>=L.fail;let m=0;while(Math.random()<L.m/(1+L.m)&&m<4)m++;
+  const t=par*L.f*(.7+Math.random()*.6);
+  g.cur[1]={ok,t,m,...vsScore(type,t,m,ok)};
+  const p=g.P[1];
+  vsModal(`<img class="pix" src="${KIDIMG[p.id].happy}" style="width:96px;animation:bob .5s steps(2) infinite"><h2>🤖 ${p.name}${J.i(p.name)} 풀고 있어요…</h2><div class="tbar" style="width:80%;margin:12px auto"><i id="cpuBar" style="width:0%;transition:width 1.8s linear"></i></div>`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('#cpuBar');if(b)b.style.width='100%'}));
+  setTimeout(()=>{if(VS.on){vsUnlock();vsResult()}},2000);
+}
+function vsResult(){
+  const g=VS.g,[a,b]=g.cur,last=g.r>=g.types.length-1,ty=VT[g.types[g.r]];
+  g.tot[0]+=a.pts;g.tot[1]+=b.pts;
+  const w=a.pts>b.pts?0:b.pts>a.pts?1:-1;if(w>=0)g.wins[w]++;
+  SFX.win();if(w>=0&&(g.online?w===0:!g.P[w].cpu))burst(innerWidth/2,innerHeight/3,40);
+  const nm=(p,i)=>g.online?(i===0?'나 · ':'상대 · ')+p.name:(p.cpu?'🤖 ':'')+p.name;
+  const col=(p,r,i)=>`<div class="vsres ${w===i?'win':''}">${w===i?'<div class="crown">👑</div>':''}<img class="pix" src="${KIDIMG[p.id][w===i?'cheer':'happy']}"><b>${nm(p,i)}</b><div>${r.ok?'✔ 성공':'✖ 실패'}</div><div>⏱ ${r.t.toFixed(1)}초</div><div>실수 ${r.m}번</div><div class="pts">+${r.pts}점</div>${r.bonus?`<small>(속도 보너스 ${r.bonus})</small>`:''}</div>`;
+  vsModal(`<h2>${ty[0]} ${ty[1]} 결과</h2><div class="vsres2">${col(g.P[0],a,0)}<div class="vsx">⚔</div>${col(g.P[1],b,1)}</div>
+   <p style="font-size:20px;margin:8px 0">${w<0?'🤝 비겼어요!':`이번 라운드는 <b>${g.P[w].name}</b> 승리!`}</p>
+   <div class="vstot"><b>${g.P[0].name}</b> ${g.tot[0]}점 : ${g.tot[1]}점 <b>${g.P[1].name}</b></div>
+   <div class="row"><button class="pbtn pink" id="vsNext">${last?'🏆 최종 결과 보기':'▶ 다음 라운드'}</button></div>`);
+  $('#vsNext').onclick=()=>{SFX.ok();if(last){vsUnlock();vsFinal()}else if(g.online){g.r++;g.cur=[null,null];g.oppStat='';ovReadyModal()}else{vsUnlock();g.r++;g.turn=0;g.cur=[null,null];vsTurnIntro()}};
+}
+function vsFinal(){
+  const g=VS.g,[x,y]=g.tot;let w=x>y?0:y>x?1:g.wins[0]>g.wins[1]?0:g.wins[1]>g.wins[0]?1:-1;
+  SFX.win();burst(innerWidth/2,innerHeight/3,60);setTimeout(()=>burst(innerWidth/3,innerHeight/2,40),300);setTimeout(()=>burst(innerWidth*.7,innerHeight/2,40),500);
+  const one=g.P[1].cpu,wp=w>=0?g.P[w]:null;
+  const head=w<0?'🤝 무승부!':one?(w===0?`🏆 ${g.P[0].name} 승리!`:`😢 ${g.P[1].name}(컴퓨터)가 이겼어요`):g.online?(w===0?`🏆 내가 이겼어요!`:`😢 ${g.P[1].name}${J.i(g.P[1].name)} 이겼어요`):`🏆 ${wp.name} 승리!`;
+  const sub=w<0?'정말 팽팽했어요!':one?(w===0?'컴퓨터를 이겼어요! 대단해요!':'다시 도전해서 이겨 봐요!'):g.online?(w===0?'멋진 승부였어요! 👏':'다음엔 이길 수 있어요! 💪'):'둘 다 정말 잘했어요! 👏';
+  vsModal(`<h2 style="font-size:30px">${head}</h2><p style="font-size:18px">${sub}</p>
+   <div class="vsres2">${g.P.map((p,i)=>`<div class="vsres ${w===i?'win':''}">${w===i?'<div class="crown">👑</div>':''}<img class="pix" src="${KIDIMG[p.id][w===i?'cheer':'happy']}"><b>${g.online?(i===0?'나 · ':'상대 · '):(p.cpu?'🤖 ':'')}${p.name}</b><div class="pts">${g.tot[i]}점</div><div>라운드 ${g.wins[i]}승</div></div>`).join('<div class="vsx">⚔</div>')}</div>
+   <div class="row" style="flex-direction:column;align-items:stretch">${g.online?'<button class="pbtn mint" id="vsAgain">🔁 같은 친구와 다시 대결</button><button class="pbtn white" id="vsHome2">🏠 나가기</button>':'<button class="pbtn mint" id="vsAgain">🔁 같은 설정으로 다시 대결</button><button class="pbtn sky" id="vsCfg">⚙ 설정 바꾸기</button><button class="pbtn white" id="vsHome2">🏠 처음으로</button>'}</div>`);
+  if(g.online){
+    $('#vsAgain').onclick=()=>{SFX.ok();OV.rm.me=true;ovSend({k:'rematch'});$('#vsAgain').textContent='⏳ 친구를 기다리는 중…';$('#vsAgain').disabled=true;ovTryRematch()};
+  }else{
+    $('#vsAgain').onclick=()=>{SFX.ok();vsUnlock();vsStart()};
+    $('#vsCfg').onclick=()=>{SFX.click();vsUnlock();vsLeave();vsSetup();show('sVs')};
+  }
+  $('#vsHome2').onclick=()=>{SFX.click();vsUnlock();vsLeave();buildKidPick();refreshResume();show('sTitle')};
+}
+function vsLeave(){
+  if(OV.mq)ovClose(true);
+  if(VS.api)VS.api.dead=true;VS.on=false;document.body.classList.remove('vs');$('#bPass').textContent='⏭ 패스';
+  if(VS.realKid){S.kid=VS.realKid;VS.realKid=null}run=null;VS.api=null;VS.g=null;
+}
+function vsGiveUp(){
+  if(!VS.api||VS.api.done)return;SFX.click();
+  openModal(`<div style="font-size:46px">🏳</div><h2>이 라운드를 포기할까요?</h2><p style="font-size:18px">포기하면 이번 라운드는 <b>0점</b>이에요.</p><div class="row"><button class="pbtn white" id="gvNo">계속 풀래요</button><button class="pbtn pink" id="gvYes">포기할래요</button></div>`);
+  $('#gvNo').onclick=closeModal;$('#gvYes').onclick=()=>{closeModal();const a=VS.api;if(!a||a.done||a.dead)return;a.done=true;a.setCheck(null);vsEnd(false)};
+}
+function vsQuit(){
+  SFX.click();
+  openModal(`<h2>대결을 그만할까요?</h2><p style="font-size:18px">지금까지의 대결 기록은 사라져요.${OV.mq?'<br>상대 친구에게도 알려져요.':''}</p><div class="row"><button class="pbtn white" id="qtNo">계속 대결</button><button class="pbtn pink" id="qtYes">그만할래요</button></div>`);
+  $('#qtNo').onclick=closeModal;$('#qtYes').onclick=()=>{closeModal();vsLeave();buildKidPick();refreshResume();show('sTitle')};
+}
+
+/* ----- 🌐 온라인 대결: 공개 MQTT 중계 서버(WebSocket)로 방 코드 기반 동시 진행 ----- */
+const OV={mq:null,id:Math.random().toString(36).slice(2,10),code:null,host:false,opp:null,seen:0,hb:null,chk:null,me:-1,op:-1,rm:{me:false,opp:false},myKid:null,topic:''};
+const OV_BROKERS=(()=>{const q=new URLSearchParams(location.search).get('broker');return q?[q]:['wss://mqtt.eclipseprojects.io/mqtt','wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt','wss://broker-cn.emqx.io:8084/mqtt']})();
+function MQTT(url,cid,H){
+  const ws=new WebSocket(url,'mqtt');ws.binaryType='arraybuffer';
+  let buf=new Uint8Array(0),ping=null,dead=false;
+  const U8=s=>new TextEncoder().encode(s),str=b=>new TextDecoder().decode(b);
+  const enc=s=>{const b=U8(s);return[b.length>>8,b.length&255,...b]};
+  const rl=n=>{const o=[];do{let d=n%128;n=Math.floor(n/128);if(n>0)d|=128;o.push(d)}while(n>0);return o};
+  const out=(t,body)=>{if(ws.readyState===1)ws.send(new Uint8Array([t,...rl(body.length),...body]))};
+  const self={
+    subscribe(topic){out(0x82,[0,1,...enc(topic),0])},
+    publish(topic,s){out(0x30,[...enc(topic),...U8(s)])},
+    close(){if(dead)return;dead=true;clearInterval(ping);try{out(0xE0,[])}catch(e){}try{ws.close()}catch(e){}}
+  };
+  ws.onopen=()=>{out(0x10,[0,4,77,81,84,84,4,2,0,30,...enc(cid)]);ping=setInterval(()=>out(0xC0,[]),15000)};
+  ws.onmessage=e=>{
+    const d=new Uint8Array(e.data),nb=new Uint8Array(buf.length+d.length);nb.set(buf);nb.set(d,buf.length);buf=nb;
+    while(buf.length>=2){
+      let i=1,m=1,len=0,b;do{if(i>=buf.length)return;b=buf[i++];len+=(b&127)*m;m*=128}while(b&128);
+      if(buf.length<i+len)return;
+      const type=buf[0]>>4,flags=buf[0]&15,body=buf.slice(i,i+len);buf=buf.slice(i+len);
+      if(type===2){if(body[1]===0)H.open();else H.fail()}
+      else if(type===3){const tl=(body[0]<<8)|body[1],topic=str(body.slice(2,2+tl));let off=2+tl;if(((flags>>1)&3)>0)off+=2;H.msg(topic,str(body.slice(off)))}
+    }
+  };
+  ws.onerror=()=>{if(!dead)H.fail()};
+  ws.onclose=()=>{if(!dead){dead=true;clearInterval(ping);H.close&&H.close()}};
+  return self;
+}
+function ovConnect(done,prog){
+  let i=0;
+  const tryNext=()=>{
+    if(i>=OV_BROKERS.length){done(null);return}
+    const url=OV_BROKERS[i++];let settled=false,mq=null;if(prog)prog(i,OV_BROKERS.length);
+    const fail=()=>{if(settled)return;settled=true;clearTimeout(to);try{mq&&mq.close()}catch(e){}tryNext()};
+    const to=setTimeout(fail,5000);
+    mq=MQTT(url,'gwaja-'+OV.id,{open(){if(settled)return;settled=true;clearTimeout(to);OV.mq=mq;done(mq)},fail,msg:ovOnRaw,close:ovOnClose});
+  };
+  tryNext();
+}
+function ovOnClose(){if(OV.mq){OV.mq=null;if(VS.on||OV.opp)ovLost('인터넷 연결이 끊겼어요')}}
+function ovSend(o){if(OV.mq&&OV.topic)OV.mq.publish(OV.topic,JSON.stringify({...o,from:OV.id}))}
+function ovClose(notify){
+  if(notify&&OV.mq&&OV.opp)ovSend({k:'quit'});
+  clearInterval(OV.hb);clearInterval(OV.chk);OV.hb=OV.chk=null;
+  const mq=OV.mq;OV.mq=null;OV.opp=null;OV.code=null;OV.topic='';OV.me=OV.op=-1;OV.rm={me:false,opp:false};
+  if(mq)mq.close();
+}
+function ovStatusModal(title,msg,btn,onBtn){
+  vsModal(`<h2>${title}</h2><p style="font-size:18px;line-height:1.5">${msg}</p><div class="row"><button class="pbtn white" id="ovX">${btn||'취소'}</button></div>`);
+  $('#ovX').onclick=()=>{SFX.click();vsUnlock();(onBtn||(()=>{ovClose(false)}))()};
+}
+function ovFail(retry){
+  vsModal(`<div style="font-size:46px">😢</div><h2>연결할 수 없어요</h2><p style="font-size:17px;line-height:1.5">인터넷 서버 ${OV_BROKERS.length}곳에 모두 연결하지 못했어요.<br>• 와이파이가 연결되어 있는지 확인해요<br>• 학교·기관 네트워크는 막혀 있을 수 있어요.<br>휴대폰 데이터나 다른 와이파이로 해 봐요.<br>• 파일을 <b>https 주소(GitHub Pages 등)</b>나 내 컴퓨터에서 열어야 해요.</p><div class="row"><button class="pbtn pink" id="ovRetry">🔄 다시 시도</button><button class="pbtn white" id="ovX">닫기</button></div>`);
+  $('#ovRetry').onclick=()=>{SFX.ok();vsUnlock();retry()};
+  $('#ovX').onclick=()=>{SFX.click();vsUnlock();ovClose(false)};
+}
+function ovProg(i,n){const e=$('#ovConn');if(e)e.textContent=`서버 ${i} / ${n} 연결 시도 중…`}
+function ovLost(msg){
+  if(!OV.mq&&!OV.opp&&!VS.on)return;
+  if(VS.api)VS.api.dead=true;
+  clearInterval(OV.hb);clearInterval(OV.chk);
+  vsModal(`<div style="font-size:46px">📡</div><h2>${msg}</h2><p style="font-size:18px">대결을 마칠게요.</p><div class="row"><button class="pbtn pink" id="ovBye">🏠 처음으로</button></div>`);
+  $('#ovBye').onclick=()=>{SFX.click();vsUnlock();vsLeave();buildKidPick();refreshResume();show('sTitle')};
+}
+function ovSubscribe(code){OV.code=code;OV.topic='gwaja-cookie-vs-v1/'+code;OV.mq.subscribe(OV.topic)}
+function ovStartMonitor(){
+  OV.seen=Date.now();clearInterval(OV.hb);clearInterval(OV.chk);
+  OV.hb=setInterval(()=>ovSend({k:'hb'}),5000);
+  OV.chk=setInterval(()=>{if(Date.now()-OV.seen>30000)ovLost('친구와 연결이 끊겼어요')},3000);
+}
+function ovCfg(){
+  const types=shuffle(Object.keys(VR)).slice(0,S.vs.rounds);
+  return{types,seeds:types.map(()=>1+Math.floor(Math.random()*1e9)),diff:S.vs.diff};
+}
+function ovHost(){
+  if(!VS.realKid)VS.realKid=S.kid;
+  ovStatusModal('🌐 연결 중…','<span id="ovConn">서버에 연결하고 있어요…</span>','취소',()=>{ovClose(false)});
+  ovConnect(mq=>{
+    if(!mq){vsUnlock();ovFail(ovHost);return}
+    OV.host=true;OV.opp=null;
+    const code=String(1000+Math.floor(Math.random()*9000));ovSubscribe(code);
+    vsModal(`<h2>🏠 방이 만들어졌어요!</h2><p style="font-size:18px">친구 기기에서 <b>🔑 방 들어가기</b>를 누르고<br>아래 코드를 입력하게 해 주세요.</p><div class="ovcode">${code}</div><p style="font-size:16px;opacity:.75" id="ovWait">친구를 기다리는 중… ⏳</p><div class="row"><button class="pbtn white" id="ovX">방 닫기</button></div>`);
+    $('#ovX').onclick=()=>{SFX.click();vsUnlock();ovClose(false)};
+  },ovProg);
+}
+function ovJoinAsk(){
+  if(!VS.realKid)VS.realKid=S.kid;
+  vsModal(`<h2>🔑 방 코드를 입력해요</h2><p style="font-size:17px">친구 화면에 보이는 <b>4자리 숫자</b>를 넣어요.</p><input id="ovCode" class="ovinput" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000"><div class="row"><button class="pbtn pink" id="ovGo">▶ 입장!</button><button class="pbtn white" id="ovX">취소</button></div>`);
+  const inp=$('#ovCode');inp.oninput=()=>{inp.value=inp.value.replace(/\D/g,'').slice(0,4)};setTimeout(()=>inp.focus(),50);
+  $('#ovX').onclick=()=>{SFX.click();vsUnlock()};
+  $('#ovGo').onclick=()=>{const code=inp.value;if(code.length!==4){SFX.bad();return}SFX.ok();ovJoin(code)};
+}
+function ovJoin(code){
+  ovStatusModal('🌐 연결 중…','<span id="ovConn">서버에 연결하고 있어요…</span>','취소',()=>{ovClose(false)});
+  ovConnect(mq=>{
+    if(!mq){vsUnlock();ovFail(()=>ovJoin(code));return}
+    OV.host=false;OV.opp=null;ovSubscribe(code);
+    ovStatusModal('🔎 방을 찾는 중…',`방 코드 <b>${code}</b> 에 들어가고 있어요.`,'취소',()=>{clearInterval(OV.jt);ovClose(false)});
+    let tries=0;clearInterval(OV.jt);
+    const kid=kidById(S.vs.p1);
+    OV.jt=setInterval(()=>{
+      if(OV.opp){clearInterval(OV.jt);return}
+      if(++tries>8){clearInterval(OV.jt);vsUnlock();ovClose(false);ovStatusModal('🤔 방을 찾지 못했어요','코드가 맞는지, 친구가 방을 만들었는지 확인해 주세요.','닫기');return}
+      ovSend({k:'join',name:kid.name,kid:kid.id});
+    },1200);
+    ovSend({k:'join',name:kid.name,kid:kid.id});
+  },ovProg);
+}
+function ovOnRaw(topic,str){
+  let m;try{m=JSON.parse(str)}catch(e){return}
+  if(!m||m.from===OV.id||topic!==OV.topic)return;
+  if(OV.opp&&m.from!==OV.opp.id&&m.k!=='join')return;
+  if(OV.opp)OV.seen=Date.now();
+  const g=VS.g;
+  switch(m.k){
+    case 'join':{
+      if(!OV.host)return;
+      if(OV.opp&&OV.opp.id!==m.from){ovSend({k:'full',to:m.from});return}
+      if(OV.opp)return;
+      const hostKid=S.vs.p1,vk=VKIDS().map(k=>k.id);
+      const guestKid=m.kid&&m.kid!==hostKid&&vk.includes(m.kid)?m.kid:vk.find(i=>i!==hostKid);
+      OV.opp={id:m.from,name:kidById(guestKid).name,kid:guestKid,gname:m.name};
+      OV.myKid=hostKid;ovStartMonitor();
+      ovSend({k:'welcome',to:m.from,hostName:kidById(hostKid).name,hostKid,guestKid});
+      const cfg=ovCfg();ovSend({k:'start',cfg});
+      vsUnlock();ovBegin(cfg);break}
+    case 'full':if(!OV.host&&m.to===OV.id){clearInterval(OV.jt);vsUnlock();ovClose(false);ovStatusModal('🚫 방이 가득 찼어요','이미 두 명이 들어와 있어요.','닫기')}break;
+    case 'welcome':
+      if(OV.host||m.to!==OV.id||OV.opp)return;
+      clearInterval(OV.jt);
+      OV.opp={id:m.from,name:m.hostName,kid:m.hostKid};OV.myKid=m.guestKid;ovStartMonitor();
+      ovStatusModal('✅ 입장했어요!','곧 대결이 시작돼요…','나가기',()=>{vsLeave();buildKidPick();refreshResume();show('sTitle')});break;
+    case 'start':
+      if(OV.host||!OV.opp||m.from!==OV.opp.id)return;
+      vsUnlock();ovBegin(m.cfg);break;
+    case 'ready':if(m.r>OV.op)OV.op=m.r;ovTryStart();break;
+    case 'prog':if(g&&g.online&&m.r===g.r){g.oppStat=`실수 ${m.m}번`;if($('#sPlay').classList.contains('on'))vsHud()}break;
+    case 'done':
+      if(!g||!g.online||m.r!==g.r)return;
+      {const sc=vsScore(g.types[g.r],m.t,m.m,m.ok);g.cur[1]={ok:m.ok,t:m.t,m:m.m,...sc};g.oppStat=m.ok?`✔ 끝! ${m.t.toFixed(1)}초`:'🏳 포기';
+       if($('#sPlay').classList.contains('on'))vsHud();
+       if(g.cur[0])ovBoth()}
+      break;
+    case 'rematch':OV.rm.opp=true;ovTryRematch();break;
+    case 'quit':ovLost('친구가 대결을 나갔어요');break;
+  }
+}
+function ovBegin(cfg){
+  const g={online:true,types:cfg.types,seeds:cfg.seeds,diff:cfg.diff,r:0,turn:0,tot:[0,0],wins:[0,0],cur:[null,null],started:-1,oppStat:'',
+    P:[{id:OV.myKid,name:kidById(OV.myKid).name,cpu:false},{id:OV.opp.kid,name:OV.opp.name,cpu:false}]};
+  VS.g=g;VS.on=true;document.body.classList.add('vs');$('#bPass').textContent='🏳 포기(0점)';
+  OV.me=OV.op=-1;OV.rm={me:false,opp:false};
+  ovReadyModal();
+}
+function ovReadyModal(){
+  const g=VS.g,ty=VT[g.types[g.r]];
+  vsModal(`<div class="vsround">🌐 온라인 대결 · 라운드 ${g.r+1} / ${g.types.length}</div><div style="font-size:40px;margin:6px 0">${ty[0]}</div><h2 style="margin:0 0 6px">${ty[1]}</h2><p style="font-size:17px;opacity:.8">둘 다 준비되면 <b>3초 뒤 동시에</b> 시작해요!</p><div class="row"><button class="pbtn pink" id="ovReady" style="font-size:24px">✋ 준비 완료!</button></div>`);
+  $('#ovReady').onclick=()=>{SFX.ok();OV.me=g.r;ovSend({k:'ready',r:g.r});const b=$('#ovReady');b.disabled=true;b.textContent='⏳ 친구를 기다리는 중…';ovTryStart()};
+}
+function ovTryStart(){
+  const g=VS.g;if(!g||!g.online||g.started===g.r)return;
+  if(OV.me>=g.r&&OV.op>=g.r){g.started=g.r;ovCountdown(3)}
+}
+function ovCountdown(n){
+  if(!VS.on)return;
+  vsModal(`<div class="vsround">${VT[VS.g.types[VS.g.r]][1]}</div><div class="ovcount">${n>0?n:'GO!'}</div>`);
+  SFX.click();
+  setTimeout(()=>{if(!VS.on)return;if(n>0)ovCountdown(n-1);else{vsUnlock();vsPlay()}},n>0?800:350);
+}
+function ovWaitOpp(){
+  const g=VS.g;
+  vsModal(`<img class="pix" src="${KIDIMG[g.P[1].id].happy}" style="width:80px;animation:bob .5s steps(2) infinite"><h2>${g.P[1].name}${J.i(g.P[1].name)} 아직 푸는 중…</h2><p style="font-size:18px">내 기록을 보냈어요! ⏳${g.oppStat?`<br><small>${g.oppStat}</small>`:''}</p>`);
+}
+function ovBoth(){vsUnlock();vsResult()}
+function ovTryRematch(){
+  if(!(OV.rm.me&&OV.rm.opp)||!OV.host)return;
+  const cfg=ovCfg();ovSend({k:'start',cfg});vsUnlock();ovBegin(cfg);
+}
+$('#bVs').onclick=vsOpen;$('#bVs2').onclick=vsOpen;
+$('#vsBack').onclick=()=>{SFX.click();buildKidPick();refreshResume();show('sTitle')};
+
 renderMap();
 </script>
 </body>
