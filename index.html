@@ -983,7 +983,7 @@ function vsPlay(){
   VS.api=api;VS.shim.api=api;run=VS.shim;
   show('sPlay');$('#pTitle').textContent=`⚔ ${g.r+1}/${g.types.length}라운드 · ${ty[1]}`;
   $('#qBody').innerHTML='';$('#qTitle').textContent='';api.setCheck(null);vsHud();
-  coach('happy',g.online?`${p.name}, 상대와 동시에 시작! 빠르고 정확하게! ⏱`:`${p.name} 차례! 빠르고 정확하게! ⏱`,true);
+  coach('happy',g.online?`${p.name}, 빠르고 정확하게! 총점이 높으면 승리! ⏱`:`${p.name} 차례! 빠르고 정확하게! ⏱`,true);
   const cfg=VR[type][vsDiff()==='hard'?1:0],rs=g.online?vsSeeded(g.seeds[g.r]):null;
   api.t0=Date.now();
   try{GAMES[cfg.type]($('#qBody'),cfg,api)}finally{if(rs)rs()}
@@ -992,8 +992,7 @@ function vsScore(type,t,m,ok){if(!ok)return{pts:0,bonus:0};const par=VT[type][2]
 function vsEnd(ok){
   const g=VS.g,api=VS.api,type=g.types[g.r];api.dead=true;
   const t=ok?api.t:(Date.now()-api.t0)/1000,sc=vsScore(type,t,api.m,ok);
-  if(g.online){g.cur[0]={ok,t,m:api.m,...sc};ovSend({k:'done',r:g.r,ok,t,m:api.m});
-    if(g.cur[1])ovBoth();else ovWaitOpp();return}
+  if(g.online){const rr={ok,t,m:api.m,...sc};g.mine[g.r]=rr;ovSend({k:'done',r:g.r,ok,t,m:api.m});ovTally();ovMyResult(rr);return}
   g.cur[g.turn]={ok,t,m:api.m,...sc};
   if(g.turn===0){g.turn=1;vsTurnIntro()}else vsResult();
 }
@@ -1122,7 +1121,7 @@ function ovLost(msg){
 function ovSubscribe(code){OV.code=code;OV.topic='gwaja-cookie-vs-v1/'+code;OV.mq.subscribe(OV.topic)}
 function ovStartMonitor(){
   OV.seen=Date.now();clearInterval(OV.hb);clearInterval(OV.chk);
-  OV.hb=setInterval(()=>ovSend({k:'hb'}),5000);
+  OV.hb=setInterval(()=>{const g=VS.g;ovSend({k:'hb',d:g&&g.online?g.mine.map(x=>x?[x.ok?1:0,x.t,x.m]:null):undefined})},5000);
   OV.chk=setInterval(()=>{if(Date.now()-OV.seen>30000)ovLost('친구와 연결이 끊겼어요')},3000);
 }
 function ovCfg(){
@@ -1191,27 +1190,23 @@ function ovOnRaw(topic,str){
       if(OV.host||!OV.opp||m.from!==OV.opp.id)return;
       vsUnlock();ovBegin(m.cfg);break;
     case 'ready':if(m.r>OV.op)OV.op=m.r;ovTryStart();break;
-    case 'prog':if(g&&g.online&&m.r===g.r){g.oppStat=`실수 ${m.m}번`;if($('#sPlay').classList.contains('on'))vsHud()}break;
-    case 'done':
-      if(!g||!g.online||m.r!==g.r)return;
-      {const sc=vsScore(g.types[g.r],m.t,m.m,m.ok);g.cur[1]={ok:m.ok,t:m.t,m:m.m,...sc};g.oppStat=m.ok?`✔ 끝! ${m.t.toFixed(1)}초`:'🏳 포기';
-       if($('#sPlay').classList.contains('on'))vsHud();
-       if(g.cur[0])ovBoth()}
-      break;
+    case 'prog':if(g&&g.online&&m.r===g.oppR){g.oppM=m.m;ovTally();if($('#sPlay').classList.contains('on'))vsHud()}break;
+    case 'done':if(g&&g.online)ovGotOpp(m.r,m.ok,m.t,m.m);break;
+    case 'hb':if(g&&g.online&&Array.isArray(m.d))m.d.forEach((x,i)=>{if(x&&!g.theirs[i])ovGotOpp(i,!!x[0],x[1],x[2])});break;
     case 'rematch':OV.rm.opp=true;ovTryRematch();break;
     case 'quit':ovLost('친구가 대결을 나갔어요');break;
   }
 }
 function ovBegin(cfg){
-  const g={online:true,types:cfg.types,seeds:cfg.seeds,diff:cfg.diff,r:0,turn:0,tot:[0,0],wins:[0,0],cur:[null,null],started:-1,oppStat:'',
+  const g={online:true,types:cfg.types,seeds:cfg.seeds,diff:cfg.diff,r:0,turn:0,tot:[0,0],wins:[0,0],cur:[null,null],started:-1,oppStat:'',mine:[],theirs:[],oppR:0,oppM:0,fin:false,
     P:[{id:OV.myKid,name:kidById(OV.myKid).name,cpu:false},{id:OV.opp.kid,name:OV.opp.name,cpu:false}]};
-  VS.g=g;VS.on=true;document.body.classList.add('vs');$('#bPass').textContent='🏳 포기(0점)';
+  VS.g=g;VS.on=true;document.body.classList.add('vs');$('#bPass').textContent='🏳 포기(0점)';ovTally();
   OV.me=OV.op=-1;OV.rm={me:false,opp:false};
   ovReadyModal();
 }
 function ovReadyModal(){
   const g=VS.g,ty=VT[g.types[g.r]];
-  vsModal(`<div class="vsround">🌐 온라인 대결 · 라운드 ${g.r+1} / ${g.types.length}</div><div style="font-size:40px;margin:6px 0">${ty[0]}</div><h2 style="margin:0 0 6px">${ty[1]}</h2><p style="font-size:17px;opacity:.8">둘 다 준비되면 <b>3초 뒤 동시에</b> 시작해요!</p><div class="row"><button class="pbtn pink" id="ovReady" style="font-size:24px">✋ 준비 완료!</button></div>`);
+  vsModal(`<div class="vsround">🌐 온라인 대결 · 라운드 ${g.r+1} / ${g.types.length}</div><div style="font-size:40px;margin:6px 0">${ty[0]}</div><h2 style="margin:0 0 6px">${ty[1]}</h2><p style="font-size:17px;opacity:.8">둘 다 준비되면 <b>3초 뒤 동시에</b> 시작해요!<br>그다음부터는 각자 <b>쭉쭉 혼자 진행</b>하고, 모든 라운드가 끝나면 <b>총점이 높은 사람</b>이 이겨요! 🏆</p><div class="row"><button class="pbtn pink" id="ovReady" style="font-size:24px">✋ 준비 완료!</button></div>`);
   $('#ovReady').onclick=()=>{SFX.ok();OV.me=g.r;ovSend({k:'ready',r:g.r});const b=$('#ovReady');b.disabled=true;b.textContent='⏳ 친구를 기다리는 중…';ovTryStart()};
 }
 function ovTryStart(){
@@ -1224,11 +1219,39 @@ function ovCountdown(n){
   SFX.click();
   setTimeout(()=>{if(!VS.on)return;if(n>0)ovCountdown(n-1);else{vsUnlock();vsPlay()}},n>0?800:350);
 }
-function ovWaitOpp(){
-  const g=VS.g;
-  vsModal(`<img class="pix" src="${KIDIMG[g.P[1].id].happy}" style="width:80px;animation:bob .5s steps(2) infinite"><h2>${g.P[1].name}${J.i(g.P[1].name)} 아직 푸는 중…</h2><p style="font-size:18px">내 기록을 보냈어요! ⏳${g.oppStat?`<br><small>${g.oppStat}</small>`:''}</p>`);
+function ovTally(){
+  const g=VS.g;if(!g)return;
+  g.tot=[g.mine.reduce((s,x)=>s+(x?x.pts:0),0),g.theirs.reduce((s,x)=>s+(x?x.pts:0),0)];
+  const dn=g.theirs.filter(Boolean).length;
+  g.oppStat=g.fin&&dn>=g.types.length?'🏁 모두 끝!':dn>=g.types.length?'🏁 모두 끝!':`${Math.min(dn+1,g.types.length)}라운드 푸는 중${g.oppM&&g.oppR===dn?` · 실수 ${g.oppM}번`:''}`;
 }
-function ovBoth(){vsUnlock();vsResult()}
+function ovGotOpp(r,ok,t,m){
+  const g=VS.g;if(!g||!g.online||g.theirs[r]||r<0||r>=g.types.length)return;
+  g.theirs[r]={ok,t,m,...vsScore(g.types[r],t,m,ok)};
+  g.oppR=g.theirs.filter(Boolean).length;g.oppM=0;ovTally();
+  if($('#sPlay').classList.contains('on'))vsHud();
+  if(g.fin)ovCheckEnd();else if($('#ovWait'))ovWaitOpp();
+}
+function ovMyResult(rr){
+  const g=VS.g,last=g.r>=g.types.length-1,ty=VT[g.types[g.r]];
+  SFX.win();
+  vsModal(`<h2>${ty[0]} ${ty[1]} 끝!</h2><div class="vsres win" style="margin:8px auto;max-width:220px"><img class="pix" src="${KIDIMG[g.P[0].id][rr.ok?'cheer':'happy']}"><div>${rr.ok?'✔ 성공':'✖ 포기'}</div><div>⏱ ${rr.t.toFixed(1)}초 · 실수 ${rr.m}번</div><div class="pts">+${rr.pts}점</div>${rr.bonus?`<small>(속도 보너스 ${rr.bonus})</small>`:''}</div>
+   <div class="vstot">내 점수 <b>${g.tot[0]}점</b> · 상대 ${g.tot[1]}점 <small>(${g.theirs.filter(Boolean).length}/${g.types.length}라운드)</small></div>
+   <div class="row"><button class="pbtn pink" id="vsNext">${last?'🏁 마무리하기':'▶ 다음 라운드 ('+(g.r+2)+'/'+g.types.length+')'}</button></div>`);
+  $('#vsNext').onclick=()=>{SFX.ok();vsUnlock();if(last){g.fin=true;ovCheckEnd()}else{g.r++;g.oppM=g.oppM;vsPlay()}};
+}
+function ovWaitOpp(){
+  const g=VS.g,dn=g.theirs.filter(Boolean).length;
+  vsModal(`<div id="ovWait"><img class="pix" src="${KIDIMG[g.P[1].id].happy}" style="width:80px;animation:bob .5s steps(2) infinite"><h2>${g.P[1].name}${J.i(g.P[1].name)} 아직 푸는 중…</h2><p style="font-size:18px">나는 다 끝냈어요! 🎉<br>내 점수 <b>${g.tot[0]}점</b><br><small>상대: ${dn}/${g.types.length}라운드 완료</small></p></div>`);
+}
+function ovCheckEnd(){
+  const g=VS.g;if(!g||!g.online||!g.fin)return;
+  if(g.theirs.filter(Boolean).length>=g.types.length){
+    if(g.done2)return;g.done2=true;
+    g.wins=[0,0];g.types.forEach((_,i)=>{const a=g.mine[i],b=g.theirs[i];if(a.pts>b.pts)g.wins[0]++;else if(b.pts>a.pts)g.wins[1]++});
+    ovTally();vsUnlock();vsFinal();
+  }else ovWaitOpp();
+}
 function ovTryRematch(){
   if(!(OV.rm.me&&OV.rm.opp)||!OV.host)return;
   const cfg=ovCfg();ovSend({k:'start',cfg});vsUnlock();ovBegin(cfg);
